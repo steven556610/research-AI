@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI for Research | 科研智慧體平台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">🔬</div>
+                <div class="brand-text">
+                    <h2>AI for Research</h2>
+                    <span class="badge">v1.0 Pro</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="tab-vault">
+                    <span class="icon">📁</span> 專案與文獻庫 (Vault)
+                </button>
+                <button class="nav-btn" data-tab="tab-notebooklm">
+                    <span class="icon">📄</span> NotebookLM 文獻精讀
+                </button>
+                <button class="nav-btn" data-tab="tab-reproduction">
+                    <span class="icon">⚙️</span> AI 複現與 API 服務
+                </button>
+            </nav>
+
+            <div class="system-status">
+                <div class="status-indicator online"></div>
+                <div class="status-info">
+                    <div class="status-title">本地 LLM 引擎就緒</div>
+                    <div class="status-sub">32GB RAM Optimized</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="top-header">
+                <div class="page-title">
+                    <h1 id="active-tab-title">專案與文獻庫 (Obsidian / Zotero Style)</h1>
+                    <p class="subtitle" id="active-tab-sub">管理學術研究專案、自動下載之論文 PDF 與 GitHub 開源程式庫</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-refresh"><span class="icon">🔄</span> 重新整理</button>
+                    <button class="btn btn-primary" id="btn-new-project"><span class="icon">➕</span> 建立新專案</button>
+                </div>
+            </header>
+
+            <!-- Tab 1: Project & Literature Vault -->
+            <section id="tab-vault" class="tab-pane active">
+                <div class="grid-layout">
+                    <!-- URL Paper Ingestion Card -->
+                    <div class="card glass-card" style="grid-column: 1 / -1;">
+                        <div class="card-header">
+                            <h3>📥 匯入 arXiv / 網頁文獻超連結 (URL Import & Auto Report)</h3>
+                            <div class="header-tag">自動下載 PDF、解析並產生深度報告建檔</div>
+                        </div>
+                        <div class="card-body">
+                            <div style="display:flex; gap:12px; align-items:center;">
+                                <input type="url" id="import-url-input" class="form-control" style="flex:1;" placeholder="貼上 arXiv 或 PDF 超連結 (例如 https://arxiv.org/abs/2408.06292 或 https://arxiv.org/pdf/2408.06292.pdf)...">
+                                <button class="btn btn-primary" id="btn-import-url" style="white-space:nowrap;">
+                                    🚀 下載文獻並自動生成深度報告
+                                </button>
+                            </div>
+                            <div id="import-status" style="margin-top:10px; font-size:13px; font-weight:500; display:none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Projects Column -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3>📚 研究專案 Vault (Projects)</h3>
+                            <span class="badge-count" id="proj-count">0</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="project-list" id="project-list-container">
+                                <!-- Dynamic Project Items -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Local Papers & Repos Column -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3>📄 本地論文庫 (Downloaded arXiv PDFs)</h3>
+                            <span class="badge-count" id="paper-count">0</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="item-list" id="paper-list-container">
+                                <!-- Dynamic Paper List -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3>💻 已 Clone 開源程式庫 (GitHub Repos)</h3>
+                            <span class="badge-count" id="repo-count">0</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="item-list" id="repo-list-container">
+                                <!-- Dynamic Repo List -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 2: NotebookLM Literature Workspace -->
+            <section id="tab-notebooklm" class="tab-pane">
+                <div class="control-bar glass-card" style="margin-bottom: 20px; display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px; padding:16px; align-items:center;">
+                    <div class="control-item">
+                        <label for="paper-select" style="font-size:12px; font-weight:600; color:#94a3b8; display:block; margin-bottom:4px;">📄 選擇目標論文 (Paper):</label>
+                        <select id="paper-select" class="form-control">
+                            <!-- Dynamic Options -->
+                        </select>
+                    </div>
+
+                    <div class="control-item">
+                        <label for="model-select" style="font-size:12px; font-weight:600; color:#94a3b8; display:block; margin-bottom:4px;">🤖 分析 LLM 模型:</label>
+                        <select id="model-select" class="form-control">
+                            <option value="local_qwen2.5_32b">🤖 Local Qwen2.5-32B (32GB Sweet Spot)</option>
+                            <option value="local_deepseek_r1_32b">🧠 Local DeepSeek-R1-Distill-32B</option>
+                            <option value="gemini-2.5-flash" selected>✨ Google Gemini 2.5 Flash API</option>
+                            <option value="gemini-2.5-pro">🌟 Google Gemini 2.5 Pro API</option>
+                        </select>
+                    </div>
+
+                    <div class="control-item" style="grid-column: span 2;">
+                        <div style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#10b981; padding:8px 12px; border-radius:6px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:8px;">
+                            <span>🟢 .env 設定檔自動啟用</span>
+                            <span style="color:#cbd5e1; font-weight:400;">(已自動讀取 Gemini API Key 與 NVIDIA Nemotron-OCR Key)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notebooklm-layout">
+                    <!-- Left: Literature Selector & Notes Pinner -->
+                    <div class="card glass-card left-panel">
+                        <div class="card-header">
+                            <h3>📖 論文控制項 (NotebookLM Workspace)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="action-buttons-group" style="display:flex; gap:8px;">
+                                <button class="btn btn-secondary" style="flex:1;" id="btn-generate-summary">
+                                    📖 讀取/生成深度文獻分析報告
+                                </button>
+                                <button class="btn btn-secondary" id="btn-force-summary" title="強制重新生成報告">
+                                    🔄 重新生成
+                                </button>
+                            </div>
+
+                            <div class="pinned-section" style="margin-top:20px;">
+                                <h4>📌 已釘選重點與 Q&A Notes</h4>
+                                <div class="pinned-notes-list" id="pinned-notes-container">
+                                    <div class="empty-state">尚無釘選筆記。在右側問答中點擊「釘選至專案」即可儲存。</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Grounded RAG Chat Interface & OCR Figures Panel -->
+                    <div class="right-panel-wrapper" style="display:flex; flex-direction:column; gap:20px;">
+                        <div class="card glass-card right-panel">
+                            <div class="card-header">
+                                <h3>💬 Grounded RAG 智能問答 (精準頁碼引用)</h3>
+                                <div class="header-tag">無幻覺保障</div>
+                            </div>
+                            <div class="card-body chat-body">
+                                <div class="chat-messages" id="chat-messages">
+                                    <div class="message system-msg">
+                                        <div class="msg-avatar">🤖</div>
+                                        <div class="msg-content">
+                                            歡迎使用 <strong>NotebookLM 模式</strong>！您可以針對選定的論文詢問任何問題，例如：
+                                            <ul>
+                                                <li>這篇論文的核心創新點與 Methodology 為何？</li>
+                                                <li>論文的實驗結果與基準模型比較如何？</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="chat-input-bar">
+                                    <input type="text" id="chat-input" placeholder="輸入關於論文的提問..." autofocus>
+                                    <button class="btn btn-primary" id="btn-send-chat">送出 <span class="icon">🚀</span></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NVIDIA Nemotron-OCR-v2 Paper Figures Display Panel -->
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <h3>🖼️ NVIDIA Nemotron-OCR-v2 圖表與插圖瀏覽區 (Paper Figures & Tables)</h3>
+                                <div class="header-tag" style="background:rgba(56,189,248,0.2); color:#38bdf8;">Nemotron-OCR-v2 Live</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="ocr-figures-grid" id="ocr-figures-container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+                                    <div class="empty-state">選擇論文後將自動呈現由 NVIDIA Nemotron-OCR-v2 掃描偵測之圖表與分析說明。</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comprehensive Report Modal / Overlay -->
+                <div class="modal" id="summary-modal">
+                    <div class="modal-content glass-card">
+                        <div class="modal-header">
+                            <h3>📖 學術文獻深度分析報告 (7大維度完整分析)</h3>
+                            <button class="close-btn" id="btn-close-modal">&times;</button>
+                        </div>
+                        <div class="modal-body markdown-rendered" id="summary-content">
+                            <!-- Dynamic Summary Content -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: AI Reproduction & Model API -->
+            <section id="tab-reproduction" class="tab-pane">
+                <div class="reproduction-layout">
+                    <!-- Left: Control & Sandbox Logs -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3>⚙️ 嘗試 AI 複現文獻模型 (Model Reproducer)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="reproduce-paper-select">選擇欲複現之論文：</label>
+                                <select id="reproduce-paper-select" class="form-control">
+                                    <!-- Options -->
+                                </select>
+                            </div>
+
+                            <button class="btn btn-primary btn-full" id="btn-run-reproduction">
+                                🚀 AI 嘗試複現模型並封裝 REST API
+                            </button>
+
+                            <div class="sandbox-terminal">
+                                <div class="terminal-header">
+                                    <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                                    <span class="term-title">Execution Sandbox Terminal Log</span>
+                                </div>
+                                <div class="terminal-body" id="terminal-log">
+                                    <div class="log-line text-muted">[System] Ready to spawn PyTorch sandbox interpreter...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Generated Code & Live REST API Docs -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3>📡 自動生成之 REST API 規格說明與測試 Portal</h3>
+                            <span class="badge badge-success" id="api-status-badge">Standby</span>
+                        </div>
+                        <div class="card-body api-doc-body">
+                            <div id="api-docs-container">
+                                <div class="empty-state">請選擇論文並點擊「AI 嘗試複現模型並封裝 REST API」以啟動。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
